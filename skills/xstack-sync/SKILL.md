@@ -15,6 +15,6 @@ For a named provider, use its configured user skills directory. The usual locati
 
 An explicit directory takes precedence. Resolve relative paths against the user's working directory. From this skill's directory, run `python3 scripts/sync.py --dest "<selected skills directory>"` for each requested destination.
 
-The script requires Git. It fetches the current default branch and replaces each matching local skill directory with its upstream copy. Only direct children of `skills/` containing a `SKILL.md` qualify. Keep on-demand and repository-specific skills in nested directories.
+The script requires Git. It fetches the current default branch and installs skills by folder name. For example, if the destination already contains `unslop/`, sync replaces that folder, adds any missing xstack skills, and preserves every unrelated skill and file in the destination. Only direct children of `skills/` containing a `SKILL.md` qualify. Keep on-demand and repository-specific skills in nested directories.
 
 Report the destination, Git revision, and installed skill names.
