@@ -1,0 +1,7 @@
+interface:
+  display_name: "Fanout"
+  short_description: "Run one T3 thread per assignment and merge results"
+  default_prompt: "Use $fanout to build these levels in separate worktrees, limit concurrency to available resources, and merge each into this branch."
+
+policy:
+  allow_implicit_invocation: false

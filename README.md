@@ -4,6 +4,7 @@ for getting shit done
 
 ## Skills
 
+- [fanout](skills/fanout/SKILL.md) runs one T3 thread per assignment, limits concurrent worktrees, and merges verified results into the parent branch.
 - [xstack-sync](skills/xstack-sync/SKILL.md) installs or refreshes every top-level xstack skill from GitHub.
 - [xstack-sync-remote](skills/xstack-sync-remote/SKILL.md) runs xstack-sync on selected remote computers or all linked remote computers.
 - [unslop](skills/unslop/SKILL.md): Cut AI tells from writing.
