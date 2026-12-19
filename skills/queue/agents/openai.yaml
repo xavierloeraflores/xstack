@@ -1,0 +1,7 @@
+interface:
+  display_name: "Queue"
+  short_description: "Run T3 threads one at a time and merge each result"
+  default_prompt: "Use $queue to build these levels in order, merging and testing each one before starting the next thread."
+
+policy:
+  allow_implicit_invocation: false
