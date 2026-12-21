@@ -11,7 +11,7 @@ The current thread owns the queue, shared changes, and local merges. Each assign
 
 1. Give every list entry a stable numbered ID. For a count, define that many distinct assignments within the brief. Preserve requested variants and duplicates. Resolve any material mismatch between a stated total and a supplied list before launching affected work.
 2. Record the parent checkout, branch, HEAD, and existing edits. Children need the parent's committed baseline. Commit only necessary task-owned prerequisites first. Keep shared files such as a level registry in the parent where possible. Queue dependent items until their prerequisites have merged.
-3. Keep a resumable ledger in the parent thread. Track each ID, scope, dependencies, state, launch request ID, thread link and IDs, branch, worktree, base, reviewed tip, checks, and merge result as they become known. After interruption, reconcile the ledger with T3 and Git before launching or merging again.
+3. Keep a resumable ledger in the parent thread. Track each ID, scope, dependencies, state, launch request ID, thread link and IDs, branch, worktree, base, reviewed tip, checks, merge result, and settlement status as they become known. After interruption, reconcile the ledger with T3 and Git before launching or merging again.
 
 ## Launch the next assignment
 
@@ -45,6 +45,8 @@ Record the launch response immediately. Retry a lost launch response with the sa
 3. Merge one reviewed SHA at a time in the recorded parent checkout. Recheck the branch and local changes first. Preserve unrelated edits and staged files. Fast-forward when possible and merge divergent histories with a merge commit. Resolve conflicts only when the intended result is clear. Otherwise abort your own merge and record the conflicting paths.
 4. Apply and commit any task-owned integration changes in the parent. Verify `git merge-base --is-ancestor <reviewed-tip> HEAD` and run focused checks on the combined result. Fix integration failures before advancing. Record the verified parent SHA so the next worktree includes this result.
 5. For tasks without repository changes, collect and verify the deliverable in the parent before advancing. Skip empty commits.
+6. After verifying the merge or accepting the deliverable, have the parent call `t3_thread_organize` with `{"action":"settle","threadId":"<worker-thread-id>"}`. Use the ID from that item's launch response. Omitting it would settle the parent. Leave workers with blockers or pending follow-up open.
+7. Record the settlement result. If T3 cannot settle the worker, report its link and the reason without repeating the merge or delaying other items.
 
 If an item cannot finish, record the blocker and keep its dependents blocked. Move on to the next independent item only after the current thread has stopped and the parent is safe to build on.
 

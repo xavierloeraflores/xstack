@@ -11,7 +11,7 @@ The current thread owns the queue, shared changes, and local merges. Each assign
 
 1. Give every list entry a stable numbered ID. For a count, define that many distinct assignments within the brief. Preserve requested variants and duplicates. Resolve any material mismatch between a stated total and a supplied list before launching affected work.
 2. Record the parent checkout, branch, HEAD, and existing edits. Children need the parent's committed baseline. Commit only necessary task-owned prerequisites first. Keep shared files such as a level registry in the parent where possible. Queue dependent items until their prerequisites have merged.
-3. Keep a resumable ledger in the parent thread. Track each ID, scope, dependencies, state, launch request ID, thread link and IDs, branch, worktree, base, reviewed tip, checks, and merge result as they become known. After interruption, reconcile the ledger with T3 and Git before launching or merging again.
+3. Keep a resumable ledger in the parent thread. Track each ID, scope, dependencies, state, launch request ID, thread link and IDs, branch, worktree, base, reviewed tip, checks, merge result, and settlement status as they become known. After interruption, reconcile the ledger with T3 and Git before launching or merging again.
 
 ## Choose how many to run
 
@@ -47,7 +47,9 @@ Record the launch response immediately. Retry a lost launch response with the sa
 1. Inspect active runs for ready results. When none are ready, use `t3_thread_wait` with a bounded timeout and follow its continuation instructions. Recheck the active set between waits so one slow item cannot hold up the queue.
 2. Review the actual commits and diff against the recorded base. Confirm scope, completeness, and checks. For missing work or failed tests, send a specific correction to the same thread with `t3_thread_send`. Track its new run. Park persistent blockers with the reason instead of retrying indefinitely.
 3. Merge one reviewed SHA at a time in the recorded parent checkout. Recheck the branch and local changes first. Preserve unrelated edits and staged files. Fast-forward when possible and merge divergent histories with a merge commit. Resolve conflicts only when the intended result is clear. Otherwise abort your own merge, record the conflicting paths, and continue independent work where safe.
-4. Apply any parent-owned integration changes. Verify `git merge-base --is-ancestor <reviewed-tip> HEAD` in the parent and run focused checks on the combined result. Fix integration failures before counting the item as merged. Record the resulting parent SHA, release the slot, and immediately fill available capacity with ready assignments.
-5. For tasks without repository changes, collect and verify each deliverable in the parent instead of creating empty commits. Release its slot on acceptance.
+4. Apply any parent-owned integration changes. Verify `git merge-base --is-ancestor <reviewed-tip> HEAD` in the parent and run focused checks on the combined result. Fix integration failures before counting the item as merged. Record the resulting parent SHA.
+5. For tasks without repository changes, collect and verify each deliverable in the parent instead of creating empty commits.
+6. After verifying the merge or accepting the deliverable, have the parent call `t3_thread_organize` with `{"action":"settle","threadId":"<worker-thread-id>"}`. Use the ID from that item's launch response. Omitting it would settle the parent. Leave workers with blockers or pending follow-up open.
+7. Record the settlement result. If T3 cannot settle the worker, report its link and the reason without repeating the merge or delaying other items. Release the slot and immediately fill available capacity with ready assignments.
 
 Continue until every item is accounted for and no more work can proceed. Run combined checks and compare the outputs with the original list or count. Report the parent branch and final SHA when applicable, totals accepted and outstanding, verification results, and any blocked items with reasons. Keep delivery local unless the user requests publication.
